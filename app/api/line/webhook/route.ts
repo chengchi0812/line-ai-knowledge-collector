@@ -1,3 +1,4 @@
+import { waitUntil } from "@vercel/functions";
 import { analyzeWithAI } from "../../../../lib/ai";
 import { detectContentTypeFromMessage, detectPlatform, extractUrls, fetchWebSnapshot } from "../../../../lib/extract";
 import { triggerHistoryJob } from "../../../../lib/history-job";
@@ -141,8 +142,12 @@ export async function POST(req: Request) {
 
   const origin = new URL(req.url).origin;
   const events = body.events || [];
-  const results = await Promise.allSettled(events.map((event) => processEvent(event, origin)));
-  for (const r of results) if (r.status === "rejected") console.error("Webhook event failed", r.reason);
+  // LINE 只等 2 秒：先回 200，擷取／AI／寫入 Notion 改在背景完成
+  waitUntil(
+    Promise.allSettled(events.map((event) => processEvent(event, origin))).then((results) => {
+      for (const r of results) if (r.status === "rejected") console.error("Webhook event failed", r.reason);
+    }),
+  );
 
   return Response.json({ ok: true, received: events.length });
 }

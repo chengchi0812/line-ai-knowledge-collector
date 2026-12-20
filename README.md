@@ -31,7 +31,19 @@ LINE 群組 → Webhook → 網址/附件擷取 → AI 分類摘要 → Notion�
 - `VIDEO_MAX_RETRIES`（選填，影片下載／轉錄失敗最多重試次數，預設 3）
 - `VIDEO_RETRY_COOLDOWN_HOURS`（選填，影片重試冷卻時數，預設 6）
 
-### WiRouter（OpenAI-compatible）範例
+### OpenAI 範例（2026-12 起建議）
+
+```env
+AI_BASE_URL=https://api.openai.com/v1
+AI_API_KEY=你的_OPENAI_API_KEY
+AI_MODEL=gpt-6-luna
+AI_REASONING_EFFORT=low   # 選填，加快回應，避免超過 60 秒
+# AI_TEMPERATURE=0.2      # 選填，只有模型支援時才設
+```
+
+GPT-4o、GPT-4o mini、GPT-4.1、GPT-4.1 mini 於 2027-01-14 停用，請勿使用。
+
+### WiRouter（OpenAI-compatible）範例（舊）
 
 ```env
 AI_BASE_URL=https://wirouter.wiadvance.com/inference/v1

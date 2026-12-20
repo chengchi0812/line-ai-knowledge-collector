@@ -98,10 +98,14 @@ importance 為 1-5。\n
     const res = await fetch(`${base}/chat/completions`, {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "content-type": "application/json" },
+      // AI 服務沒回應時最多等 30 秒，之後照樣先存進 Notion
+      signal: AbortSignal.timeout(Number(process.env.AI_TIMEOUT_MS || 30000)),
       body: JSON.stringify({
         model,
         messages: [{ role: "system", content: system }, { role: "user", content: user }],
-        temperature: 0.2,
+        // 新一代推理模型（如 gpt-6-luna）不一定接受 temperature；有設定才送
+        ...(process.env.AI_TEMPERATURE ? { temperature: Number(process.env.AI_TEMPERATURE) } : {}),
+        ...(process.env.AI_REASONING_EFFORT ? { reasoning_effort: process.env.AI_REASONING_EFFORT } : {}),
       }),
     });
     if (!res.ok) throw new Error(`AI API ${res.status}: ${(await res.text()).slice(0, 500)}`);
